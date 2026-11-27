@@ -25,7 +25,7 @@ public class TicketController {
     public ResponseEntity<TicketCreado> buscarPorNumero(@PathVariable("numero") Long numero) {
         return ticketService.buscarPorNumero(numero)
                 .map(ticket -> ResponseEntity.ok(
-                        new TicketCreado(ticket.getId(), ticket.getEstado())
+                        new TicketCreado(ticket.getId(), ticket.getEstado(), ticket.tieneFoto())
                 ))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -36,12 +36,13 @@ public class TicketController {
         Ticket ticket = ticketService.crearTicket(
                 solicitud.categoria(),
                 solicitud.ubicacion(),
-                solicitud.descripcion()
+                solicitud.descripcion(),
+                solicitud.fotoBase64()
         );
 
-        return new TicketCreado(ticket.getId(), ticket.getEstado());
+        return new TicketCreado(ticket.getId(), ticket.getEstado(), ticket.tieneFoto());
     }
 
-    public record TicketCreado(Long numero, String estado) {
+    public record TicketCreado(Long numero, String estado, boolean fotoAdjunta) {
     }
 }

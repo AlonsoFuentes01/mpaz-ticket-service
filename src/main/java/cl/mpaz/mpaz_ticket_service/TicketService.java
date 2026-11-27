@@ -11,8 +11,9 @@ public class TicketService {
         this.ticketRepository = ticketRepository;
     }
 
-    public Ticket crearTicket(String categoria, String ubicacion, String descripcion) {
-        Ticket ticket = new Ticket(categoria, ubicacion, descripcion);
+    public Ticket crearTicket(String categoria, String ubicacion, String descripcion, String fotoBase64) {
+        FotoTicket.validar(fotoBase64);
+        Ticket ticket = new Ticket(categoria, ubicacion, descripcion, fotoBase64);
         return ticketRepository.save(ticket);
     }
 

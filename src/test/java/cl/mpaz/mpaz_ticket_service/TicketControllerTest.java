@@ -20,7 +20,7 @@ class TicketControllerTest {
 
         when(ticket.getId()).thenReturn(1L);
         when(ticket.getEstado()).thenReturn("PENDIENTE");
-        when(servicio.crearTicket("Infraestructura", "Sala 4", "La puerta no cierra"))
+        when(servicio.crearTicket("Infraestructura", "Sala 4", "La puerta no cierra", null))
                 .thenReturn(ticket);
 
         MockMvc mvc = MockMvcBuilders
@@ -38,6 +38,7 @@ class TicketControllerTest {
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.numero").value(1))
-                .andExpect(jsonPath("$.estado").value("PENDIENTE"));
+                .andExpect(jsonPath("$.estado").value("PENDIENTE"))
+                .andExpect(jsonPath("$.fotoAdjunta").value(false));
     }
 }

@@ -20,7 +20,7 @@ class TicketServiceTest {
         TicketService servicio = new TicketService(repositorio);
 
         Ticket ticket = servicio.crearTicket(
-                "Infraestructura", "Sala 4", "La puerta no cierra"
+                "Infraestructura", "Sala 4", "La puerta no cierra", null
         );
 
         assertEquals("PENDIENTE", ticket.getEstado());
@@ -28,9 +28,22 @@ class TicketServiceTest {
     }
 
     @Test
+    void crearTicket_guardaLaFotoAdjunta() {
+        TicketRepository repositorio = mock(TicketRepository.class);
+        when(repositorio.save(any(Ticket.class)))
+                .thenAnswer(invocacion -> invocacion.getArgument(0));
+        TicketService servicio = new TicketService(repositorio);
+
+        Ticket ticket = servicio.crearTicket("Infraestructura", "Sala 4", "Puerta rota", "/9j/2Q==");
+
+        assertEquals(true, ticket.tieneFoto());
+        verify(repositorio).save(ticket);
+    }
+
+    @Test
     void buscarPorNumero_devuelveElTicketEncontrado() {
         TicketRepository repositorio = mock(TicketRepository.class);
-        Ticket ticket = new Ticket("Infraestructura", "Sala 4", "La puerta no cierra");
+        Ticket ticket = new Ticket("Infraestructura", "Sala 4", "La puerta no cierra", null);
         when(repositorio.findById(1L)).thenReturn(Optional.of(ticket));
 
         TicketService servicio = new TicketService(repositorio);
