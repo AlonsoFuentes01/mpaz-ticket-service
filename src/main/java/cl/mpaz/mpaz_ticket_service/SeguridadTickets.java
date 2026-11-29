@@ -13,7 +13,7 @@ class SeguridadTickets {
     @Bean
     SecurityFilterChain seguridad(HttpSecurity http) throws Exception {
         return http
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/tickets", "/api/inspector/**"))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/tickets", "/api/inspector/**", "/api/reservas", "/api/reservas/**"))
                 .requestCache(cache -> cache.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
