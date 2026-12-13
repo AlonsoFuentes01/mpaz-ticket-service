@@ -31,7 +31,7 @@ class ReservasControllerTest {
         });
         usuarios.start();
         try {
-            var api = new ReservasController(servicio, "http://127.0.0.1:" + usuarios.getAddress().getPort());
+            var api = new ReservasController(servicio, mock(QuejasService.class), "http://127.0.0.1:" + usuarios.getAddress().getPort());
             assertEquals(401, assertThrows(ResponseStatusException.class,
                     () -> api.listar(null)).getStatusCode().value());
             assertEquals(401, assertThrows(ResponseStatusException.class,
@@ -39,6 +39,9 @@ class ReservasControllerTest {
             assertEquals(403, assertThrows(ResponseStatusException.class,
                     () -> api.resolver("Bearer solicitante", 1L,
                             new ReservasService.Decision(true, null))).getStatusCode().value());
+            assertEquals(403, assertThrows(ResponseStatusException.class,
+                    () -> api.responderQueja("Bearer solicitante", 1L,
+                            new QuejasService.Mensaje("Respuesta"))).getStatusCode().value());
             api.listar("Bearer solicitante");
             verify(servicio).consultar("docente", false);
             verifyNoMoreInteractions(servicio);

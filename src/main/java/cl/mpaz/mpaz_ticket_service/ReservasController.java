@@ -14,10 +14,12 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/reservas")
 class ReservasController {
     private final ReservasService servicio;
+    private final QuejasService quejas;
     private final RestClient usuarios;
 
-    ReservasController(ReservasService servicio, @Value("${mpaz.usuarios.url:http://localhost:8081}") String url) {
+    ReservasController(ReservasService servicio, QuejasService quejas, @Value("${mpaz.usuarios.url:http://localhost:8081}") String url) {
         this.servicio = servicio;
+        this.quejas = quejas;
         var fabrica = new SimpleClientHttpRequestFactory();
         fabrica.setConnectTimeout(Duration.ofSeconds(5));
         fabrica.setReadTimeout(Duration.ofSeconds(15));
@@ -61,6 +63,28 @@ class ReservasController {
         Identidad identidad = identidad(token);
         exigirPerfil(identidad, "INSPECTOR");
         return servicio.resolver(id, datos, identidad.usuario());
+    }
+
+    @GetMapping("/quejas")
+    List<QuejasService.Detalle> listarQuejas(@RequestHeader(value = "Authorization", required = false) String token) {
+        Identidad identidad = identidad(token);
+        return quejas.listar(identidad.usuario(), "INSPECTOR".equals(identidad.rol()));
+    }
+
+    @PostMapping("/{id}/queja")
+    @ResponseStatus(HttpStatus.CREATED)
+    QuejasService.Detalle crearQueja(@RequestHeader(value = "Authorization", required = false) String token,
+                                    @PathVariable("id") Long id, @Valid @RequestBody QuejasService.Mensaje datos) {
+        Identidad identidad = identidad(token);
+        exigirPerfil(identidad, "SOLICITANTE");
+        return quejas.crear(id, datos, identidad.usuario());
+    }
+
+    @PostMapping("/{id}/queja/respuesta")
+    QuejasService.Detalle responderQueja(@RequestHeader(value = "Authorization", required = false) String token,
+                                        @PathVariable("id") Long id, @Valid @RequestBody QuejasService.Mensaje datos) {
+        exigirPerfil(identidad(token), "INSPECTOR");
+        return quejas.responder(id, datos);
     }
 
     private Identidad identidad(String token) {
